@@ -1,227 +1,161 @@
+
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>당곡고 오늘의 급식 ☃️</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>두근두근 급식실</title>
 
 <style>
 * { box-sizing: border-box; }
 
 body {
-  margin: 0;
-  padding: 30px 16px 170px;
+  font-family: system-ui, sans-serif;
+  max-width: 600px;
+  margin: 24px auto;
+  padding: 0 16px 50px;
+  background: linear-gradient(#8fd5fa, #e4f6ff, #fff);
   min-height: 100vh;
-  background: linear-gradient(180deg,#e8f4ff,#f8fbff);
-  font-family: "Pretendard","Noto Sans KR",sans-serif;
-  color: #292d3a;
   overflow-x: hidden;
 }
 
-#snow {
-  position: fixed;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  z-index: 10;
+h1 {
+  text-align: center;
+  color: #347ca5;
+  text-shadow: 2px 2px white;
 }
 
-@media (hover:hover) and (pointer:fine) {
-  body, button, input { cursor: none; }
+#info { text-align: center; }
 
-  #duckCursor {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 46px;
-    height: 46px;
-    pointer-events: none;
-    z-index: 100;
-    transform: translate(-8px,-8px);
-    filter: drop-shadow(1px 3px 3px #7894a566);
+/* 눈 내리기 */
+.snow {
+  position: fixed;
+  top: -30px;
+  color: white;
+  pointer-events: none;
+  z-index: 10;
+  text-shadow: 0 0 5px #8bbbdc;
+  animation: snowfall linear infinite;
+}
+
+@keyframes snowfall {
+  0% {
+    transform: translate(0, -20px) rotate(0deg);
+  }
+  100% {
+    transform: translate(70px, 110vh) rotate(360deg);
   }
 }
 
-.container {
-  max-width: 480px;
-  margin: 35px auto;
+/* 겨울 배경 */
+.winter {
   position: relative;
-  z-index: 2;
+  height: 190px;
+  margin: 20px 0;
+  border-radius: 25px;
+  overflow: hidden;
+  background: linear-gradient(#79c9ef 65%, white 65%);
+  box-shadow: 0 4px 15px #7db9d455;
 }
 
-.header {
-  text-align: center;
-  margin-bottom: 28px;
+.winter::after {
+  content: "☃️";
+  position: absolute;
+  bottom: 10px;
+  left: 15%;
+  font-size: 65px;
 }
 
-.header .emoji { font-size: 48px; }
-
-.header h1 {
-  font-size: 28px;
-  margin: 12px 0 8px;
+.winter::before {
+  content: "❄️";
+  position: absolute;
+  bottom: 20px;
+  right: 18%;
+  font-size: 45px;
 }
 
-.header p {
-  color: #858b9b;
-  font-size: 14px;
-}
-
-.card {
-  background: rgba(255,255,255,.95);
-  border-radius: 24px;
-  padding: 25px;
-  box-shadow: 0 8px 30px #28325012;
-}
-
-.date-label {
-  font-size: 14px;
-  font-weight: bold;
-  margin-bottom: 10px;
-  display: block;
-}
-
-.date-input {
+.scene-title {
+  position: absolute;
+  top: 15px;
   width: 100%;
-  padding: 14px;
-  border: 1px solid #e3e6ef;
-  border-radius: 12px;
-  font-size: 16px;
-  background: #fafbff;
-}
-
-.today-button {
-  width: 100%;
-  margin-top: 13px;
-  padding: 13px;
-  border: none;
-  border-radius: 12px;
-  background: #eef1ff;
-  color: #6674c9;
-  font-size: 14px;
-  font-weight: bold;
-}
-
-.menu-header {
-  margin-top: 30px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.menu-header h2 {
-  font-size: 21px;
-  margin: 0;
-}
-
-.lunch-badge {
-  background: #fff0e8;
-  color: #ed824c;
-  padding: 7px 12px;
-  border-radius: 20px;
-  font-size: 12px;
-  font-weight: bold;
-}
-
-.menu-list {
-  margin-top: 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 11px;
-}
-
-.menu-item {
-  padding: 13px 15px;
-  background: #f1f7ff;
-  border-radius: 12px;
-  font-size: 15px;
-}
-
-.calorie {
-  margin-top: 22px;
-  padding: 17px;
-  border-radius: 14px;
-  background: #fff7f0;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.calorie span { color: #8b7669; }
-.calorie strong { color: #ed824c; }
-
-.message,.loading {
   text-align: center;
-  padding: 40px 10px;
-  color: #858b9b;
-  line-height: 1.8;
+  color: white;
+  font-weight: bold;
+  text-shadow: 1px 2px #5c9fca;
 }
 
-.message .icon { font-size: 40px; }
-
-.footer {
-  text-align: center;
-  color: #a0a5b2;
-  font-size: 12px;
-  margin-top: 22px;
-}
-
-/* 눈오리 꾸미기 패널 */
-.duck-tools {
-  position: fixed;
-  bottom: 16px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: min(370px,calc(100% - 24px));
-  padding: 16px;
+/* 급식 운세 */
+.fortune {
+  background: #ffffffdf;
+  border: 2px solid #c5e8f8;
   border-radius: 22px;
-  background: rgba(255,255,255,.97);
-  box-shadow: 0 5px 25px #50608025;
-  z-index: 30;
+  padding: 20px;
   text-align: center;
+  margin: 20px 0;
+  box-shadow: 0 4px 12px #91c5df44;
 }
 
-.duck-tools-title {
-  font-size: 15px;
+.fortune h2 {
+  color: #4a91b9;
+  margin-top: 0;
+}
+
+.fortune button {
+  background: #d8f1ff;
+  border: 1px solid #a7d9f2;
+  color: #347ca5;
   font-weight: bold;
-  margin-bottom: 10px;
-}
-
-.duck-tools-buttons {
-  display: flex;
-  justify-content: center;
-  gap: 7px;
-  flex-wrap: wrap;
-}
-
-.duck-tools-buttons button {
-  background: #eef5ff;
-  border: 2px solid transparent;
-  border-radius: 12px;
-  padding: 8px 11px;
-  font-size: 20px;
+  padding: 11px 20px;
+  border-radius: 15px;
+  font-size: 16px;
   cursor: pointer;
 }
 
-.duck-tools-buttons button.selected {
-  background: #fff0c9;
-  border-color: #ffc94d;
+#fortuneResult {
+  margin-top: 18px;
+  padding: 15px;
+  background: #f0f9ff;
+  border-radius: 15px;
+  display: none;
 }
 
-#decorationStatus {
-  font-size: 11px;
-  color: #9299a8;
-  margin: 10px 0 0;
+#fortuneEmoji {
+  font-size: 40px;
 }
 
-.duck-count {
-  font-size: 12px;
-  color: #8b94a8;
-  margin-top: 7px;
+#fortuneTitle {
+  color: #3985ae;
+  font-size: 20px;
+  font-weight: bold;
 }
 
-@media(max-height:600px) {
-  .duck-tools { bottom: 5px; padding: 9px; }
+#fortuneText {
+  color: #58788b;
+  line-height: 1.6;
+}
+
+/* 메뉴 */
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 5px;
+  border-bottom: 1px solid #d5eaf5;
+  background: #ffffffd9;
+  gap: 10px;
+}
+
+button:disabled {
+  opacity: .5;
+}
+
+.row button {
+  font-size: 16px;
+  padding: 7px 14px;
+  border-radius: 12px;
+  border: 1px solid #b9dce9;
+  background: white;
+  cursor: pointer;
 }
 
 </style>
@@ -229,414 +163,260 @@ body {
 
 <body>
 
-<canvas id="snow"></canvas>
+<h1>❄️ 두근두근 급식실 ❄️</h1>
+<p id="info">오늘 메뉴를 불러오는 중…</p>
 
-<!-- 눈오리 마우스 -->
-<svg id="duckCursor" viewBox="0 0 64 64"
-xmlns="http://www.w3.org/2000/svg">
-<path d="M14 42 C9 39 10 33 15 29
-C19 26 25 26 29 23 C31 17 37 12 44 14
-C51 16 53 23 50 29 L57 32 Q60 34 56 37
-L51 39 C49 48 41 53 30 52
-C22 52 17 49 14 42Z"
-fill="#FFD84D" stroke="#D9A923" stroke-width="2.5"/>
-<circle cx="43" cy="23" r="2" fill="#55452F"/>
-<path d="M51 28 L61 31 L51 34Z" fill="#FF963F"/>
-<path d="M20 38 Q30 32 41 38"
-fill="none" stroke="#FFF0A0" stroke-width="3"/>
-<path d="M25 48 L23 55 M39 49 L39 55"
-stroke="#E5A82A" stroke-width="2.5"/>
-</svg>
-
-<div class="container">
-
-<header class="header">
-  <div class="emoji">☃️</div>
-  <h1>오늘의 급식</h1>
-  <p>당곡고등학교 점심 메뉴를 확인해 보세요!</p>
-</header>
-
-<main class="card">
-
-<label class="date-label" for="datePicker">
-  📅 급식 날짜 선택
-</label>
-
-<input type="date" id="datePicker" class="date-input">
-
-<button class="today-button" id="todayButton">
-  오늘 날짜로 돌아가기
-</button>
-
-<div class="menu-header">
-  <h2>점심 메뉴 🥄</h2>
-  <span class="lunch-badge">중식</span>
+<div class="winter">
+  <div class="scene-title">☃️ 눈 오는 겨울날 ☃️</div>
 </div>
 
-<div id="result">
-  <div class="loading">🍳 급식 정보를 불러오는 중...</div>
-</div>
+<!-- 오늘의 급식 운세 -->
+<div class="fortune">
+  <h2>🔮 오늘의 급식 운세</h2>
+  <p>오늘 내 급식 운은 어떨까?</p>
 
-</main>
+  <button onclick="getFortune()">
+    🍀 운세 뽑기
+  </button>
 
-<footer class="footer">
-  DATA : 나이스 교육정보 개방 포털<br>
-  당곡고등학교 급식 안내 ❄️
-</footer>
-
-</div>
-
-<!-- 눈오리 꾸미기 -->
-<div class="duck-tools">
-  <div class="duck-tools-title">🐤 나만의 눈오리 꾸미기</div>
-
-  <div class="duck-tools-buttons">
-    <button data-decoration="🎀" title="리본">🎀</button>
-    <button data-decoration="🧣" title="목도리">🧣</button>
-    <button data-decoration="🧢" title="모자">🧢</button>
-    <button data-decoration="🌸" title="꽃">🌸</button>
-    <button data-decoration="✨" title="반짝이">✨</button>
-    <button data-decoration="" title="장식 없음">없음</button>
-  </div>
-
-  <p id="decorationStatus">
-    장식을 선택하고 눈오리나 눈송이를 클릭해 봐!
-  </p>
-
-  <div class="duck-count">
-    🐤 내가 만든 눈오리 <strong id="duckCount">0</strong>마리
+  <div id="fortuneResult">
+    <div id="fortuneEmoji"></div>
+    <div id="fortuneTitle"></div>
+    <p id="fortuneText"></p>
   </div>
 </div>
+
+<div id="menus"></div>
 
 <script>
 
-/* ==========================
-   눈 내리기와 눈오리 만들기
-========================== */
+// 구글 시트 주소
+const SHEET_URL = "https://script.google.com/macros/s/AKfycbzsyiDsoAhiYQ_ri_ka_McaIV463FSu_rSL4F20Esule1K9QShVUh_w8R8o6aGztJXr6g/exec";
 
-const canvas = document.getElementById("snow");
-const ctx = canvas.getContext("2d");
-
-let flakes = [];
-let ducks = [];
-let width, height;
-let selectedDecoration = "";
-
-function resizeSnow() {
-  const ratio = Math.min(window.devicePixelRatio || 1,2);
-
-  width = window.innerWidth;
-  height = window.innerHeight;
-
-  canvas.width = width * ratio;
-  canvas.height = height * ratio;
-
-  canvas.style.width = width + "px";
-  canvas.style.height = height + "px";
-
-  ctx.setTransform(ratio,0,0,ratio,0,0);
-
-  flakes = Array.from({length:85},()=>({
-    x:Math.random()*width,
-    y:Math.random()*height,
-    radius:Math.random()*3+1,
-    speed:Math.random()*1.2+0.4,
-    drift:Math.random()*0.8-0.4,
-    opacity:Math.random()*0.5+0.35
-  }));
-}
-
-function drawSnow() {
-  ctx.clearRect(0,0,width,height);
-
-  flakes.forEach(f=>{
-    ctx.beginPath();
-    ctx.arc(f.x,f.y,f.radius,0,Math.PI*2);
-    ctx.fillStyle=`rgba(255,255,255,${f.opacity})`;
-    ctx.fill();
-
-    f.y+=f.speed;
-    f.x+=f.drift;
-
-    if(f.y>height+5) {
-      f.y=-5;
-      f.x=Math.random()*width;
-    }
-
-    if(f.x>width+5) f.x=-5;
-    if(f.x<-5) f.x=width+5;
-  });
-
-  // 눈오리 그리기
-  ducks.forEach(duck=>{
-    ctx.save();
-
-    ctx.font=`${duck.size}px serif`;
-    ctx.textAlign="center";
-    ctx.textBaseline="middle";
-
-    ctx.fillText("🐤",duck.x,duck.y);
-
-    if(duck.decoration) {
-      ctx.font=`${duck.size*0.65}px serif`;
-      ctx.fillText(
-        duck.decoration,
-        duck.x,
-        duck.y-duck.size*0.7
-      );
-    }
-
-    ctx.restore();
-  });
-
-  requestAnimationFrame(drawSnow);
-}
-
-resizeSnow();
-window.addEventListener("resize",resizeSnow);
-drawSnow();
-
-/* ==========================
-   눈오리 장식 선택
-========================== */
-
-const statusText=document.getElementById("decorationStatus");
-const countText=document.getElementById("duckCount");
-
-document.querySelectorAll("[data-decoration]").forEach(button=>{
-  button.addEventListener("click",()=>{
-    selectedDecoration=button.dataset.decoration;
-
-    document.querySelectorAll("[data-decoration]")
-      .forEach(b=>b.classList.remove("selected"));
-
-    button.classList.add("selected");
-
-    statusText.textContent=selectedDecoration
-      ? `${selectedDecoration} 장식 선택! 눈오리를 클릭해 줘!`
-      : "장식 없음 선택 완료!";
-  });
-});
-
-function updateCount() {
-  countText.textContent=ducks.length;
-}
-
-/* ==========================
-   클릭해서 눈오리 만들기
-========================== */
-
-canvas.style.pointerEvents="none";
-
-document.addEventListener("click",event=>{
-
-  if(event.target.closest(".duck-tools")) return;
-
-  if(event.target.closest("button,input,label")) return;
-
-  const x=event.clientX;
-  const y=event.clientY;
-
-  // 기존 눈오리 클릭 검사
-  for(let i=ducks.length-1;i>=0;i--) {
-    const duck=ducks[i];
-
-    const distance=Math.hypot(
-      duck.x-x,
-      duck.y-y
-    );
-
-    if(distance<duck.size) {
-      duck.decoration=selectedDecoration;
-      statusText.textContent=
-        selectedDecoration
-        ? "눈오리 꾸미기 성공! 🐤💗"
-        : "눈오리 장식을 제거했어!";
-      return;
-    }
+// 기존 callSheet 함수
+async function callSheet(values) {
+  const notice = document.getElementById("sheetNotice") || document.createElement("p");
+  notice.id = "sheetNotice";
+  notice.style = "color: #c00; background: #fff; position: sticky; top: 0; margin: 0;";
+  document.body.prepend(notice);
+  if (values.menu) { notice.textContent = ""; document.body.inert = true; }
+  let result;
+  try {
+    result = await (await fetch(SHEET_URL + "?" + new URLSearchParams(values))).json();
+  } catch (e) {
+    result = { ok: false, error: "시트에 연결하지 못했습니다. SHEET_URL과 웹 앱 권한(모든 사용자)을 확인하세요." };
   }
+  if (values.menu) document.body.inert = false;
+  if (!result.ok) notice.textContent = "⚠️ " + result.error;
+  return { counts: {}, ...result };
+}
 
-  // 가까운 눈송이 찾기
-  let closestIndex=-1;
-  let closestDistance=25;
+const NEIS = "https://open.neis.go.kr/hub/mealServiceDietInfo";
+const DAY = 24 * 60 * 60 * 1000;
 
-  flakes.forEach((flake,index)=>{
-    const distance=Math.hypot(
-      flake.x-x,
-      flake.y-y
-    );
+const ymd = date =>
+  date.toLocaleDateString("sv-SE", {
+    timeZone: "Asia/Seoul"
+  }).replaceAll("-", "");
 
-    if(distance<closestDistance) {
-      closestDistance=distance;
-      closestIndex=index;
-    }
-  });
+// 눈 생성
+for (let i = 0; i < 75; i++) {
+  const snow = document.createElement("span");
 
-  if(closestIndex!==-1) {
-    const flake=flakes[closestIndex];
+  snow.className = "snow";
+  snow.textContent = Math.random() > .4 ? "❄" : "✻";
+  snow.style.left = Math.random() * 100 + "vw";
+  snow.style.fontSize = (13 + Math.random() * 17) + "px";
+  snow.style.animationDuration = (5 + Math.random() * 8) + "s";
+  snow.style.animationDelay = (-Math.random() * 12) + "s";
+  snow.style.opacity = .7 + Math.random() * .3;
 
-    ducks.push({
-      x:flake.x,
-      y:flake.y,
-      size:32+Math.random()*12,
-      decoration:selectedDecoration
+  document.body.append(snow);
+}
+
+// 급식 운세
+const fortunes = [
+  {
+    emoji: "👑",
+    title: "오늘은 급식의 신!",
+    text: "오늘 급식은 완벽 그 자체! 맛있는 메뉴가 기다리고 있어요. 🍽️"
+  },
+  {
+    emoji: "🍀",
+    title: "행운 가득!",
+    text: "오늘은 예상치 못한 맛있는 메뉴를 발견할지도 몰라요!"
+  },
+  {
+    emoji: "💗",
+    title: "행복한 점심시간!",
+    text: "친구들과 즐겁고 행복한 점심시간을 보내게 될 거예요."
+  },
+  {
+    emoji: "🌟",
+    title: "별처럼 반짝이는 날!",
+    text: "오늘 급식에서 가장 좋아하는 메뉴를 만날 수 있을지도!"
+  },
+  {
+    emoji: "🐰",
+    title: "토끼의 행운!",
+    text: "오늘은 기분 좋은 일이 생길 것 같은 날이에요!"
+  },
+  {
+    emoji: "☃️",
+    title: "겨울 행운!",
+    text: "따뜻하고 포근한 하루! 점심시간을 즐겨 보세요."
+  },
+  {
+    emoji: "🥄",
+    title: "한 숟가락의 행복!",
+    text: "평소보다 더 맛있게 느껴지는 메뉴가 있을 거예요!"
+  },
+  {
+    emoji: "🎀",
+    title: "럭키 데이!",
+    text: "오늘은 모든 일이 술술 풀리는 기분 좋은 날!"
+  }
+];
+
+function getFortune() {
+  const result = fortunes[
+    Math.floor(Math.random() * fortunes.length)
+  ];
+
+  document.getElementById("fortuneResult").style.display = "block";
+  document.getElementById("fortuneEmoji").textContent = result.emoji;
+  document.getElementById("fortuneTitle").textContent = result.title;
+  document.getElementById("fortuneText").textContent = result.text;
+}
+
+// 급식 조회
+async function getMeal() {
+  for (let week = 0; week < 15; week++) {
+    const end = new Date(Date.now() - 7 * week * DAY);
+
+    const params = new URLSearchParams({
+      Type: "json",
+      ATPT_OFCDC_SC_CODE: "B10",
+      SD_SCHUL_CODE: "7010073",
+      MMEAL_SC_CODE: "2",
+      MLSV_FROM_YMD: ymd(new Date(end.getTime() - 6 * DAY)),
+      MLSV_TO_YMD: ymd(end)
     });
 
-    flakes.splice(closestIndex,1);
+    const data = await (await fetch(NEIS + "?" + params)).json();
 
-    updateCount();
+    if (!data.mealServiceDietInfo) continue;
 
-    statusText.textContent="새로운 눈오리 탄생!! 🐤";
+    const row = data.mealServiceDietInfo[1].row.at(-1);
+
+    const menus = row.DDISH_NM
+      .split("<br/>")
+      .map(item => item.replace(/\([0-9.\s]*\)/g, "").trim())
+      .filter(item => item);
+
+    return { day: row.MLSV_YMD, menus };
   }
-});
 
-/* ==========================
-   눈오리 마우스 커서
-========================== */
-
-const duckCursor=document.getElementById("duckCursor");
-
-if(window.matchMedia("(hover:hover) and (pointer:fine)").matches) {
-  document.addEventListener("mousemove",e=>{
-    duckCursor.style.left=e.clientX+"px";
-    duckCursor.style.top=e.clientY+"px";
-  });
+  return null;
 }
 
-/* ==========================
-   나이스 급식 API
-========================== */
+function label(day) {
+  const date = `${Number(day.slice(4, 6))}월 ${Number(day.slice(6, 8))}일`;
 
-const API_URL=
-"https://open.neis.go.kr/hub/mealServiceDietInfo";
-
-const SCHOOL={
-  officeCode:"B10",
-  schoolCode:"7010073",
-  mealCode:"2"
-};
-
-const datePicker=document.getElementById("datePicker");
-const result=document.getElementById("result");
-const todayButton=document.getElementById("todayButton");
-
-function getKoreanToday() {
-  const parts=new Intl.DateTimeFormat("en-CA",{
-    timeZone:"Asia/Seoul",
-    year:"numeric",
-    month:"2-digit",
-    day:"2-digit"
-  }).formatToParts(new Date());
-
-  const get=type=>parts.find(p=>p.type===type).value;
-
-  return `${get("year")}-${get("month")}-${get("day")}`;
+  return day === ymd(new Date())
+    ? `오늘(${date}) 점심입니다.`
+    : `오늘은 급식이 없어 최근 급식(${date})을 보여 줍니다.`;
 }
 
-function formatDate(date) {
-  return date.replaceAll("-","");
+let currentDay = "";
+let currentMenus = [];
+let hearts = {};
+let isSaving = false;
+
+// 메뉴 화면
+function draw(menus) {
+  const box = document.getElementById("menus");
+  box.replaceChildren();
+
+  for (const menu of menus) {
+    const row = document.createElement("div");
+    row.className = "row";
+
+    const name = document.createElement("span");
+    name.textContent = menu;
+
+    const button = document.createElement("button");
+    button.textContent = `❤️ ${hearts[menu] || 0}`;
+    button.disabled = isSaving;
+
+    button.onclick = async () => {
+      if (isSaving) return;
+
+      isSaving = true;
+      draw(currentMenus);
+
+      try {
+        const saved = await callSheet({
+          date: currentDay,
+          menu: menu
+        });
+
+        if (!saved.ok) return;
+
+        const result = await callSheet({
+          date: currentDay
+        });
+
+        if (!result.ok) return;
+
+        hearts = result.counts || {};
+
+      } finally {
+        isSaving = false;
+        draw(currentMenus);
+      }
+    };
+
+    row.append(name, button);
+    box.append(row);
+  }
 }
 
-async function getMeal(date) {
-  result.innerHTML=
-    '<div class="loading">🍳 급식 정보를 불러오는 중...</div>';
-
-  const params=new URLSearchParams({
-    Type:"json",
-    ATPT_OFCDC_SC_CODE:SCHOOL.officeCode,
-    SD_SCHUL_CODE:SCHOOL.schoolCode,
-    MMEAL_SC_CODE:SCHOOL.mealCode,
-    MLSV_YMD:formatDate(date)
-  });
+// 시작
+async function start() {
+  const info = document.getElementById("info");
 
   try {
-    const response=await fetch(
-      `${API_URL}?${params.toString()}`
-    );
+    const meal = await getMeal();
 
-    if(!response.ok) throw new Error("서버 오류");
-
-    const data=await response.json();
-    const rows=data.mealServiceDietInfo?.[1]?.row;
-
-    if(!rows || rows.length===0) {
-      showEmpty();
+    if (!meal) {
+      info.textContent = "급식을 찾지 못했습니다.";
       return;
     }
 
-    showMeal(rows[0]);
+    currentDay = meal.day;
+    currentMenus = meal.menus;
 
-  } catch(error) {
-    console.error(error);
+    info.textContent =
+      label(meal.day) + " 좋아하는 메뉴에 하트를 눌러 주세요.";
 
-    result.innerHTML=`
-      <div class="message">
-        <div class="icon">⚠️</div>
-        급식 정보를 불러오지 못했어요.<br>
-        잠시 후 다시 시도해 주세요.
-      </div>
-    `;
+    const result = await callSheet({
+      date: currentDay
+    });
+
+    if (!result.ok) return;
+
+    hearts = result.counts || {};
+    draw(currentMenus);
+
+  } catch (error) {
+    info.textContent =
+      "나이스에 연결하지 못했습니다. 잠시 뒤 새로고침하세요.";
   }
 }
 
-function showMeal(meal) {
-  const menus=meal.DDISH_NM
-    .split(/<br\s*\/?>/i)
-    .map(menu=>
-      menu.replace(/\s*\(\d+(?:\.\d+)*\)\s*$/,"").trim()
-    )
-    .filter(menu=>menu.length>0);
-
-  const menuHTML=menus.map(menu=>`
-    <div class="menu-item">${escapeHTML(menu)}</div>
-  `).join("");
-
-  result.innerHTML=`
-    <div class="menu-list">${menuHTML}</div>
-
-    <div class="calorie">
-      <span>🔥 총 칼로리</span>
-      <strong>${escapeHTML(meal.CAL_INFO||"정보 없음")}</strong>
-    </div>
-  `;
-}
-
-function escapeHTML(value) {
-  return String(value).replace(/[&<>"']/g,char=>({
-    "&":"&amp;",
-    "<":"&lt;",
-    ">":"&gt;",
-    '"':"&quot;",
-    "'":"&#039;"
-  })[char]);
-}
-
-function showEmpty() {
-  result.innerHTML=`
-    <div class="message">
-      <div class="icon">🥺</div>
-      <strong>오늘은 급식이 없어요!</strong><br>
-      선택한 날짜의 점심 메뉴가 등록되어 있지 않습니다.
-    </div>
-  `;
-}
-
-datePicker.addEventListener("change",()=>{
-  if(datePicker.value) getMeal(datePicker.value);
-});
-
-todayButton.addEventListener("click",()=>{
-  const today=getKoreanToday();
-  datePicker.value=today;
-  getMeal(today);
-});
-
-// 첫 화면 오늘 급식
-const today=getKoreanToday();
-datePicker.value=today;
-getMeal(today);
+start();
 
 </script>
-
 </body>
 </html>
